@@ -1,0 +1,163 @@
+.custom-breadcrumb-wrapper {
+    background-color: var(--bg-tertiary);
+    padding: 12px 24px;
+    box-shadow: inset 0 -1px 0 var(--border-light);
+}
+
+.custom-breadcrumb {
+    font-family: Arial, sans-serif;
+    font-size: 14px;
+    color: var(--text-secondary);
+}
+
+.custom-breadcrumb-link {
+    text-decoration: none;
+    color: var(--text-primary);
+    font-weight: 500;
+    transition: color var(--transition-fast);
+}
+
+.custom-breadcrumb-link:hover {
+    color: var(--brand-primary);
+}
+
+.custom-breadcrumb-current {
+    color: var(--text-muted);
+}
+
+.custom-breadcrumb-separator {
+    margin: 0 6px;
+    color: var(--text-light);
+}
+
+.cart-title {
+    font-size: 28px;
+    font-weight: bold;
+    color: var(--text-primary);
+}
+
+.cart-subtitle {
+    color: var(--text-secondary);
+}
+
+.cart-divider {
+    width: 60px;
+    height: 4px;
+    background-color: var(--brand-primary);
+    margin: 12px auto 24px;
+}
+
+.cart-item {
+    position: relative;
+    border-bottom: 1px solid #eee;
+}
+
+.cart-remove-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    font-size: 24px;
+    cursor: pointer;
+    color: var(--text-muted);
+    transition: color var(--transition-fast);
+}
+
+.cart-remove-btn:hover {
+    color: var(--accent-red);
+}
+
+.cart-item-img {
+    width: 100px;
+    height: 140px;
+    object-fit: cover;
+}
+
+.cart-total-price {
+    font-size: 24px;
+    color: red;
+    font-weight: bold;
+}
+
+.cart-checkout-btn {
+    position: relative !important;
+    overflow: hidden !important;
+    background-color: red !important;
+    color: white !important;
+    font-weight: bold !important;
+    z-index: 2 !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+
+
+/* Tạo ánh sáng trượt */
+.btn.cart-checkout-btn::before {
+    content: "" !important;
+    position: absolute !important;
+    top: 0 !important;
+    left: -50% !important;
+    width: 50% !important;
+    height: 100% !important;
+    background: linear-gradient(120deg, rgba(255, 255, 255, 0.3) 0%, rgba(255, 255, 255, 0.6) 50%, rgba(255, 255, 255, 0.3) 100%) !important;
+    transform: skewX(-20deg) !important;
+    transition: transform 0.6s ease !important;
+    z-index: 2 !important;
+    pointer-events: none !important;
+}
+
+/* Chữ luôn nằm trên cùng */
+.btn.cart-checkout-btn span {
+    position: relative !important;
+    z-index: 3 !important;
+}
+
+/* Hover: ánh sáng lướt qua */
+.btn.cart-checkout-btn:hover::before {
+    transform: translateX(250%) skewX(-20deg) !important;
+}
+
+
+/* Đảm bảo chữ nằm trên hiệu ứng */
+.btn.cart-checkout-btn {
+    position: relative !important;
+    z-index: 2 !important;
+}
+
+
+.cart-note textarea {
+    resize: none;
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border-light);
+    color: var(--text-primary);
+}
+
+.cart-policy li {
+    margin-bottom: 8px;
+}
+
+.cart-continue-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--text-primary);
+    text-decoration: none;
+    font-size: 14px;
+    transition: color var(--transition-fast);
+}
+
+.cart-continue-link:hover {
+    text-decoration: underline;
+    color: var(--brand-primary);
+}
+
+.custom-bold-icon {
+    color: var(--text-primary);
+    -webkit-text-stroke: 0.5px var(--text-primary);
+    text-shadow: 0 0 1px var(--text-primary);
+}
+
+*:focus {
+    outline: none !important;
+    box-shadow: none !important;
+    border-color: inherit !important;
+}

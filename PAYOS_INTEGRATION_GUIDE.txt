@@ -1,0 +1,375 @@
+═══════════════════════════════════════════════════════════════
+    HƯỚNG DẪN TÍCH HỢP PAYOS PAYMENT GATEWAY
+═══════════════════════════════════════════════════════════════
+
+📋 MỤC LỤC
+──────────────────────────────────────────────────────────────
+1. Cấu hình PayOS
+2. Cấu trúc code đã tạo
+3. Cách sử dụng
+4. Flow thanh toán
+5. Testing
+6. Troubleshooting
+
+═══════════════════════════════════════════════════════════════
+1. CẤU HÌNH PAYOS
+═══════════════════════════════════════════════════════════════
+
+Bước 1: Đăng ký tài khoản PayOS
+────────────────────────────────────────────────────────────
+- Truy cập: https://payos.vn
+- Đăng ký tài khoản doanh nghiệp
+- Xác thực thông tin
+
+Bước 2: Lấy API Credentials
+────────────────────────────────────────────────────────────
+Sau khi đăng nhập vào PayOS Dashboard:
+- Client ID
+- API Key
+- Checksum Key
+
+Bước 3: Cập nhật application.properties
+────────────────────────────────────────────────────────────
+File: FashionShop/src/main/resources/application.properties
+
+Thay thế các giá trị:
+payos.client.id=YOUR_CLIENT_ID
+payos.api.key=YOUR_API_KEY
+payos.checksum.key=YOUR_CHECKSUM_KEY
+
+Cập nhật URL return/cancel nếu cần:
+payos.return.url=http://localhost:8080/api/payment/payos/return
+payos.cancel.url=http://localhost:8080/api/payment/payos/cancel
+
+═══════════════════════════════════════════════════════════════
+2. CẤU TRÚC CODE ĐÃ TẠO
+═══════════════════════════════════════════════════════════════
+
+BACKEND (Spring Boot)
+────────────────────────────────────────────────────────────
+📁 config/
+  └── PayOSConfig.java                     # Cấu hình PayOS bean
+
+📁 dto/
+  ├── PayOSPaymentRequest.java            # Request DTO
+  └── PayOSPaymentResponse.java           # Response DTO
+
+📁 services/
+  └── PayOSService.java                   # Service xử lý PayOS logic
+      ├── createPaymentLink()             # Tạo link thanh toán
+      ├── verifyWebhookData()            # Xác minh webhook
+      ├── getPaymentInfo()               # Lấy thông tin thanh toán
+      ├── cancelPaymentLink()            # Hủy link thanh toán
+      ├── handlePaymentSuccess()         # Xử lý thanh toán thành công
+      └── handlePaymentFailure()         # Xử lý thanh toán thất bại
+
+📁 controller/
+  └── PayOSController.java                # REST API endpoints
+      ├── POST   /api/payment/payos/create
+      ├── POST   /api/payment/payos/webhook
+      ├── GET    /api/payment/payos/return
+      ├── GET    /api/payment/payos/cancel
+      ├── GET    /api/payment/payos/info/{orderCode}
+      └── POST   /api/payment/payos/cancel/{orderCode}
+
+FRONTEND (Vue.js)
+────────────────────────────────────────────────────────────
+📁 api/user/
+  └── payosAPI.js                         # API calls
+      ├── createPaymentLink()
+      ├── getPaymentInfo()
+      └── cancelPaymentLink()
+
+📁 components/user/
+  ├── PayOSPayment.vue                   # Component thanh toán
+  ├── PaymentSuccess.vue                 # Trang thanh toán thành công
+  └── PaymentFailed.vue                  # Trang thanh toán thất bại
+
+═══════════════════════════════════════════════════════════════
+3. CÁCH SỬ DỤNG
+═══════════════════════════════════════════════════════════════
+
+A. SỬ DỤNG TRONG VUE COMPONENT
+────────────────────────────────────────────────────────────
+
+Ví dụ: Trang Checkout
+────────────────────────────────────────────────────────────
+<template>
+  <div>
+    <h2>Thanh toán đơn hàng</h2>
+    
+    <!-- Hiển thị thông tin đơn hàng -->
+    <div class="order-summary">
+      <p>Tổng tiền: {{ formatMoney(totalAmount) }}</p>
+    </div>
+
+    <!-- Chọn phương thức thanh toán -->
+    <div class="payment-methods">
+      <label>
+        <input type="radio" v-model="paymentMethod" value="COD" />
+        Thanh toán khi nhận hàng
+      </label>
+      <label>
+        <input type="radio" v-model="paymentMethod" value="PAYOS" />
+        Thanh toán online (PayOS)
+      </label>
+    </div>
+
+    <!-- Nút đặt hàng -->
+    <button @click="placeOrder">Đặt hàng</button>
+
+    <!-- Component PayOS (hiển thị sau khi tạo order) -->
+    <PayOSPayment
+      v-if="showPayOS"
+      :orderId="orderId"
+      :amount="totalAmount"
+      :description="`Thanh toan don hang #${orderNumber}`"
+      @payment-created="onPaymentCreated"
+      @payment-cancelled="onPaymentCancelled"
+      @payment-error="onPaymentError"
+    />
+  </div>
+</template>
+
+<script>
+import PayOSPayment from './PayOSPayment.vue'
+import { createOrder } from '@/api/user/orderAPI'
+
+export default {
+  components: { PayOSPayment },
+  data() {
+    return {
+      paymentMethod: 'COD',
+      totalAmount: 500000,
+      showPayOS: false,
+      orderId: null,
+      orderNumber: null
+    }
+  },
+  methods: {
+    async placeOrder() {
+      try {
+        // Tạo order trước
+        const orderData = {
+          // ... data order của bạn
+          paymentMethod: this.paymentMethod
+        }
+        
+        const order = await createOrder(orderData)
+        this.orderId = order.orderId
+        this.orderNumber = order.orderNumber
+
+        // Nếu chọn PayOS thì hiển thị component thanh toán
+        if (this.paymentMethod === 'PAYOS') {
+          this.showPayOS = true
+        } else {
+          // COD thì chuyển sang trang xác nhận
+          this.$router.push('/order-success')
+        }
+      } catch (error) {
+        console.error('Error placing order:', error)
+        alert('Đặt hàng thất bại')
+      }
+    },
+
+    onPaymentCreated(paymentData) {
+      console.log('Payment link created:', paymentData)
+      // Có thể lưu paymentLinkId vào localStorage nếu cần
+    },
+
+    onPaymentCancelled() {
+      this.showPayOS = false
+    },
+
+    onPaymentError(error) {
+      console.error('Payment error:', error)
+      alert('Tạo link thanh toán thất bại')
+    },
+
+    formatMoney(value) {
+      return new Intl.NumberFormat('vi-VN', {
+        style: 'currency',
+        currency: 'VND'
+      }).format(value)
+    }
+  }
+}
+</script>
+
+B. GỌI TRỰC TIẾP API
+────────────────────────────────────────────────────────────
+
+import { createPaymentLink } from '@/api/user/payosAPI'
+
+// Tạo payment link
+const payment = await createPaymentLink({
+  orderId: 123,
+  amount: 500000,
+  description: 'Thanh toan don hang #ORD123',
+  returnUrl: 'http://localhost:5173/payment/success',
+  cancelUrl: 'http://localhost:5173/payment/cancelled'
+})
+
+// Chuyển hướng user đến trang thanh toán
+window.location.href = payment.checkoutUrl
+
+// Hoặc hiển thị QR code
+console.log(payment.qrCode) // Link ảnh QR code
+
+═══════════════════════════════════════════════════════════════
+4. FLOW THANH TOÁN
+═══════════════════════════════════════════════════════════════
+
+ ┌─────────────┐
+ │   FRONTEND  │
+ └──────┬──────┘
+        │ 1. User chọn thanh toán online
+        ▼
+ ┌─────────────┐
+ │   BACKEND   │ 2. Tạo order với payment_method=PAYOS
+ └──────┬──────┘
+        │ 3. Gọi createPaymentLink()
+        ▼
+ ┌─────────────┐
+ │    PAYOS    │ 4. Tạo payment link
+ └──────┬──────┘
+        │ 5. Trả về checkoutUrl + QR code
+        ▼
+ ┌─────────────┐
+ │   FRONTEND  │ 6. Hiển thị QR hoặc redirect
+ └──────┬──────┘
+        │ 7. User thanh toán
+        ▼
+ ┌─────────────┐
+ │    PAYOS    │ 8. Xử lý thanh toán
+ └──────┬──────┘
+        │ 9. Webhook -> Backend
+        ▼
+ ┌─────────────┐
+ │   BACKEND   │ 10. Cập nhật payment_status=PAID
+ └──────┬──────┘
+        │ 11. Return URL
+        ▼
+ ┌─────────────┐
+ │   FRONTEND  │ 12. Hiển thị PaymentSuccess.vue
+ └─────────────┘
+
+═══════════════════════════════════════════════════════════════
+5. TESTING
+═══════════════════════════════════════════════════════════════
+
+A. TEST TRÊN POSTMAN
+────────────────────────────────────────────────────────────
+
+1. Tạo Payment Link
+────────────────────────────────────────────────────────────
+POST http://localhost:8080/api/payment/payos/create
+Content-Type: application/json
+
+{
+  "orderId": 1,
+  "amount": 50000,
+  "description": "Test payment",
+  "returnUrl": "http://localhost:5173/payment/success",
+  "cancelUrl": "http://localhost:5173/payment/cancelled"
+}
+
+Response mẫu:
+{
+  "checkoutUrl": "https://pay.payos.vn/web/...",
+  "paymentLinkId": "abc123",
+  "orderCode": "1234567890",
+  "qrCode": "https://img.vietqr.io/image/..."
+}
+
+2. Lấy thông tin Payment
+────────────────────────────────────────────────────────────
+GET http://localhost:8080/api/payment/payos/info/1234567890
+
+3. Hủy Payment Link
+────────────────────────────────────────────────────────────
+POST http://localhost:8080/api/payment/payos/cancel/1234567890?reason=Test
+
+B. TEST TRÊN FRONTEND
+────────────────────────────────────────────────────────────
+
+1. Chạy backend: mvn spring-boot:run
+2. Chạy frontend: npm run dev
+3. Tạo đơn hàng mới
+4. Chọn thanh toán PayOS
+5. Quét QR code bằng app ngân hàng (nếu test thật)
+6. Hoặc click "Thanh toán ngay" để mở trang PayOS
+
+C. TEST WEBHOOK (Localhost)
+────────────────────────────────────────────────────────────
+Để test webhook trên localhost, cần dùng ngrok:
+
+1. Cài ngrok: https://ngrok.com/download
+2. Chạy: ngrok http 8080
+3. Copy URL: https://abc123.ngrok.io
+4. Vào PayOS Dashboard -> Cấu hình Webhook
+5. Nhập URL: https://abc123.ngrok.io/api/payment/payos/webhook
+
+═══════════════════════════════════════════════════════════════
+6. TROUBLESHOOTING
+═══════════════════════════════════════════════════════════════
+
+LỖI: "Invalid API credentials"
+────────────────────────────────────────────────────────────
+✓ Kiểm tra lại CLIENT_ID, API_KEY, CHECKSUM_KEY
+✓ Đảm bảo không có khoảng trắng thừa
+✓ Kiểm tra tài khoản PayOS đã được xác thực chưa
+
+LỖI: "Order not found"
+────────────────────────────────────────────────────────────
+✓ Đảm bảo order đã được tạo trong database trước
+✓ Kiểm tra orderId đúng
+
+LỖI: "Amount must be at least 1000"
+────────────────────────────────────────────────────────────
+✓ PayOS yêu cầu số tiền tối thiểu 1,000 VND
+✓ Kiểm tra amount đang truyền vào
+
+LỖI: CORS khi gọi API
+────────────────────────────────────────────────────────────
+✓ Đã được config sẵn trong SecurityConfig.java
+✓ Kiểm tra URL frontend trong corsConfigurationSource()
+
+LỖI: Return URL không hoạt động
+────────────────────────────────────────────────────────────
+✓ Kiểm tra route đã được định nghĩa trong Vue Router chưa
+✓ Thêm vào router/index.js:
+
+import PaymentSuccess from '@/components/user/PaymentSuccess.vue'
+import PaymentFailed from '@/components/user/PaymentFailed.vue'
+
+{
+  path: '/payment/success',
+  component: PaymentSuccess
+},
+{
+  path: '/payment/failed',
+  component: PaymentFailed
+},
+{
+  path: '/payment/cancelled',
+  component: PaymentFailed
+}
+
+═══════════════════════════════════════════════════════════════
+📞 HỖ TRỢ
+═══════════════════════════════════════════════════════════════
+
+PayOS Documentation: https://payos.vn/docs
+PayOS Support: support@payos.vn
+
+═══════════════════════════════════════════════════════════════
+✅ HOÀN TẤT
+═══════════════════════════════════════════════════════════════
+
+Code đã sẵn sàng sử dụng. Chỉ cần:
+1. Cập nhật PayOS credentials trong application.properties
+2. Thêm routes vào Vue Router
+3. Tích hợp component PayOSPayment vào trang checkout
+
+Chúc bạn thành công! 🎉

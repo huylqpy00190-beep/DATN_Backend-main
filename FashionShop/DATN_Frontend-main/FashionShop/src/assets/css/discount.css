@@ -1,0 +1,173 @@
+/* ========================================
+   DISCOUNT ADMIN PAGE - B'LEX
+   Thiết kế hiện đại với tone trắng đen
+   ======================================== */
+
+.card {
+  border-radius: 16px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+  border: 1px solid #f0f0f0;
+  background: #ffffff !important;
+  color: #333333 !important;
+}
+
+.table th,
+.table td {
+  vertical-align: middle;
+  color: #333333 !important;
+}
+
+.btn {
+  border-radius: 10px;
+  font-weight: 600;
+}
+
+.modal-content {
+  border-radius: 16px;
+  background: #ffffff;
+  color: #333333;
+}
+
+.modal-header {
+  background: #ffffff;
+  color: #000000;
+  border-bottom: 2px solid #000000;
+  border-top-left-radius: 16px;
+  border-top-right-radius: 16px;
+  padding: 20px 24px;
+}
+
+.modal-title {
+  color: #000000 !important;
+  font-weight: 700;
+}
+
+.modal-body {
+  padding: 24px;
+  color: #333333;
+}
+
+.modal-footer {
+  padding: 16px 24px;
+  border-top: 1px solid #f0f0f0;
+}
+
+.btn-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.custom-table {
+  --bs-table-color: #333333 !important;
+  --bs-table-bg: #ffffff !important;
+  --bs-table-hover-bg: #fafafa !important;
+  --bs-table-hover-color: #000000 !important;
+  --bs-table-border-color: #e5e5e5;
+  width: 100%;
+  margin-bottom: 1rem;
+  vertical-align: top;
+  background: #ffffff;
+}
+
+.custom-table thead {
+  background-color: #000000 !important;
+  color: #ffffff !important;
+}
+
+.custom-table thead th {
+  color: #ffffff !important;
+  font-weight: 700;
+  padding: 16px 20px;
+  text-transform: uppercase;
+  font-size: 13px;
+  letter-spacing: 0.5px;
+}
+
+.custom-table tbody tr {
+  background: #ffffff !important;
+  border-bottom: 1px solid #f0f0f0;
+  transition: all 0.3s ease;
+}
+
+.custom-table tbody tr:hover {
+  background: #fafafa !important;
+}
+
+.custom-table tbody td {
+  color: #333333 !important;
+  font-weight: 500;
+  padding: 16px 20px;
+}
+
+.custom-table tbody,
+.custom-table td,
+.custom-table tfoot,
+.custom-table th,
+.custom-table thead,
+.custom-table tr {
+  border-style: solid !important;
+  border-color: #f0f0f0 !important;
+}
+
+/* Form Controls */
+.form-control,
+.form-select {
+  background: #ffffff;
+  border: 2px solid #e5e5e5;
+  color: #333333;
+  font-weight: 500;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: #000000;
+  box-shadow: 0 0 0 4px rgba(0, 0, 0, 0.05);
+  color: #000000;
+}
+
+.form-label {
+  color: #333333;
+  font-weight: 600;
+}
+
+/* Buttons */
+.btn-primary {
+  background: #000000;
+  border-color: #000000;
+  color: #ffffff;
+}
+
+.btn-primary:hover {
+  background: #2d2d2d;
+  border-color: #2d2d2d;
+}
+
+.btn-secondary {
+  background: #ffffff;
+  border: 2px solid #000000;
+  color: #000000;
+}
+
+.btn-secondary:hover {
+  background: #000000;
+  color: #ffffff;
+}
+
+.btn-danger {
+  background: #f5576c;
+  border-color: #f5576c;
+  color: #ffffff;
+}
+
+.btn-success {
+  background: #43e97b;
+  border-color: #43e97b;
+  color: #ffffff;
+}
+
+.btn-warning {
+  background: #ffa751;
+  border-color: #ffa751;
+  color: #ffffff;
+}

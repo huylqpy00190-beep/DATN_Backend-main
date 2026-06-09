@@ -1,0 +1,266 @@
+═══════════════════════════════════════════════════════════════
+    HƯỚNG DẪN TEST TÍCH HỢP PAYOS
+═══════════════════════════════════════════════════════════════
+
+✅ ĐÃ HOÀN THÀNH
+──────────────────────────────────────────────────────────────
+✓ Cấu hình PayOS credentials trong application.properties
+✓ Thêm dependency PayOS vào pom.xml
+✓ Tạo PayOSConfig, PayOSService, PayOSController
+✓ Tạo API endpoints và Vue components
+✓ Tích hợp PayOS vào trang Checkout
+✓ Thêm routes trong Vue Router
+✓ Xử lý xóa cart sau thanh toán thành công
+
+═══════════════════════════════════════════════════════════════
+📋 BƯỚC 1: CHẠY ỨNG DỤNG
+═══════════════════════════════════════════════════════════════
+
+Backend (Terminal 1):
+──────────────────────────────────────────────────────────────
+cd FashionShop
+mvn clean install
+mvn spring-boot:run
+
+Frontend (Terminal 2):
+──────────────────────────────────────────────────────────────
+cd FashionShop/DATN_Frontend-main/FashionShop
+npm install
+npm run dev
+
+Kiểm tra:
+- Backend: http://localhost:8080
+- Frontend: http://localhost:5173
+
+═══════════════════════════════════════════════════════════════
+🧪 BƯỚC 2: TEST FLOW THANH TOÁN PAYOS
+═══════════════════════════════════════════════════════════════
+
+1. Đăng nhập vào tài khoản user
+   → http://localhost:5173/login
+
+2. Thêm sản phẩm vào giỏ hàng
+   → Chọn sản phẩm → Thêm vào giỏ
+
+3. Vào giỏ hàng
+   → http://localhost:5173/user/cart
+
+4. Click "Thanh toán"
+   → Chuyển sang /user/checkout
+
+5. Chọn/Thêm địa chỉ giao hàng
+   → Nếu chưa có: Click "Thêm địa chỉ mới"
+   → Nếu có rồi: Chọn địa chỉ trong modal
+
+6. Chọn phương thức thanh toán "PayOS"
+   ┌─────────────────────────────────────┐
+   │ ○ Thanh toán khi giao hàng (COD)   │
+   │ ○ Ví VNPAY                          │
+   │ ● PayOS (Chuyển khoản ngân hàng)   │ ← Chọn cái này
+   └─────────────────────────────────────┘
+
+7. Click "Hoàn tất đơn hàng"
+
+8. Hệ thống sẽ:
+   ① Tạo order trong database
+   ② Gọi API PayOS để tạo payment link
+   ③ Chuyển hướng đến trang thanh toán PayOS
+
+9. Tại trang PayOS, bạn có 2 lựa chọn:
+   
+   A. QUÉT MÃ QR (Nhanh nhất):
+      - Mở app ngân hàng trên điện thoại
+      - Chọn "Quét mã QR"
+      - Quét mã QR trên màn hình
+      - Xác nhận thanh toán
+
+   B. CLICK "THANH TOÁN NGAY":
+      - Chọn ngân hàng
+      - Nhập thông tin thẻ/tài khoản
+      - Xác nhận thanh toán
+
+10. Sau khi thanh toán thành công:
+    → Tự động chuyển về /payment/success
+    → Giỏ hàng được xóa tự động
+    → Trạng thái đơn hàng: payment_status = PAID
+
+11. Kiểm tra đơn hàng:
+    → http://localhost:5173/user/order-management
+    → Xem đơn hàng vừa tạo
+
+═══════════════════════════════════════════════════════════════
+🔍 BƯỚC 3: KIỂM TRA DATABASE
+═══════════════════════════════════════════════════════════════
+
+Sau khi thanh toán thành công, kiểm tra database:
+
+-- Kiểm tra order đã được tạo
+SELECT * FROM orders 
+WHERE payment_method = 'PAYOS' 
+ORDER BY created_at DESC;
+
+-- Kiểm tra payment_status = PAID
+SELECT order_id, order_number, payment_status, payment_method, final_amount
+FROM orders
+WHERE payment_method = 'PAYOS';
+
+-- Kiểm tra txn_ref (order code PayOS)
+SELECT order_id, order_number, txn_ref, payment_status
+FROM orders
+WHERE txn_ref IS NOT NULL;
+
+Kết quả mong đợi:
+┌──────────┬───────────────┬─────────────────┬────────────────┐
+│ order_id │ order_number  │ payment_status  │ payment_method │
+├──────────┼───────────────┼─────────────────┼────────────────┤
+│    123   │ ORD-20240608  │     PAID        │     PAYOS      │
+└──────────┴───────────────┴─────────────────┴────────────────┘
+
+═══════════════════════════════════════════════════════════════
+🧪 BƯỚC 4: TEST API VỚI POSTMAN/CURL
+═══════════════════════════════════════════════════════════════
+
+Test 1: Tạo Payment Link
+──────────────────────────────────────────────────────────────
+POST http://localhost:8080/api/payment/payos/create
+Content-Type: application/json
+
+{
+  "orderId": 1,
+  "amount": 100000,
+  "description": "Test thanh toan don hang #1"
+}
+
+Response mẫu:
+{
+  "checkoutUrl": "https://pay.payos.vn/web/...",
+  "paymentLinkId": "abc123xyz",
+  "orderCode": "1735123456789",
+  "qrCode": "https://img.vietqr.io/image/..."
+}
+
+Test 2: Lấy thông tin payment
+──────────────────────────────────────────────────────────────
+GET http://localhost:8080/api/payment/payos/info/1735123456789
+
+Test 3: Hủy payment link
+──────────────────────────────────────────────────────────────
+POST http://localhost:8080/api/payment/payos/cancel/1735123456789?reason=Test
+
+═══════════════════════════════════════════════════════════════
+🐛 TROUBLESHOOTING
+═══════════════════════════════════════════════════════════════
+
+Lỗi 1: "Invalid API credentials"
+──────────────────────────────────────────────────────────────
+✓ Kiểm tra lại CLIENT_ID, API_KEY, CHECKSUM_KEY trong application.properties
+✓ Đảm bảo không có khoảng trắng thừa
+✓ Restart backend sau khi sửa
+
+Lỗi 2: "Order not found"
+──────────────────────────────────────────────────────────────
+✓ Đảm bảo order đã được tạo trong DB trước khi tạo payment link
+✓ Kiểm tra orderId có đúng không
+
+Lỗi 3: CORS error khi gọi API
+──────────────────────────────────────────────────────────────
+✓ Đã được config trong SecurityConfig.java
+✓ Endpoint /api/payment/payos/** đã được thêm vào permitAll()
+
+Lỗi 4: PayOS return URL không hoạt động
+──────────────────────────────────────────────────────────────
+✓ Kiểm tra route /payment/success đã có trong router/index.js
+✓ Component PaymentSuccess.vue đã import đúng
+
+Lỗi 5: Giỏ hàng không tự động xóa
+──────────────────────────────────────────────────────────────
+✓ Kiểm tra localStorage có 'payosCartDetails' không
+✓ Xem console log có lỗi khi xóa cart không
+✓ Đảm bảo API removeCartItem hoạt động
+
+Lỗi 6: Không chuyển hướng đến PayOS
+──────────────────────────────────────────────────────────────
+✓ Kiểm tra response có checkoutUrl không
+✓ Xem console log có lỗi không
+✓ Kiểm tra paymentMethod === "PAYOS"
+
+═══════════════════════════════════════════════════════════════
+📊 FLOW HOÀN CHỈNH
+═══════════════════════════════════════════════════════════════
+
+User Journey:
+──────────────────────────────────────────────────────────────
+1. User chọn sản phẩm → Thêm vào giỏ
+2. Vào giỏ hàng → Click "Thanh toán"
+3. Nhập địa chỉ giao hàng
+4. Chọn "PayOS (Chuyển khoản ngân hàng)"
+5. Click "Hoàn tất đơn hàng"
+
+Backend Process:
+──────────────────────────────────────────────────────────────
+6. CheckOut.vue → placeOrder()
+7. createOrder() → Tạo order trong DB (payment_status=PENDING)
+8. createPaymentLink() → Gọi PayOS API
+9. PayOS trả về checkoutUrl
+10. window.location.href = checkoutUrl
+
+PayOS Payment:
+──────────────────────────────────────────────────────────────
+11. User quét QR hoặc nhập thông tin
+12. Ngân hàng xử lý thanh toán
+13. PayOS nhận kết quả từ ngân hàng
+14. PayOS gọi webhook → Backend (nếu có config)
+15. PayOS redirect về returnUrl
+
+Return Flow:
+──────────────────────────────────────────────────────────────
+16. GET /api/payment/payos/return?orderCode=xxx&status=PAID
+17. PayOSController.handleReturn()
+18. payOSService.handlePaymentSuccess()
+19. Cập nhật payment_status = PAID trong DB
+20. RedirectView → /payment/success
+
+Frontend Success:
+──────────────────────────────────────────────────────────────
+21. PaymentSuccess.vue → mounted()
+22. Đọc payosCartDetails từ localStorage
+23. Xóa từng cart item qua API
+24. Xóa localStorage (payosCartDetails, cartDetails)
+25. Hiển thị thông báo thành công
+
+═══════════════════════════════════════════════════════════════
+✅ CHECKLIST HOÀN THÀNH
+═══════════════════════════════════════════════════════════════
+
+Backend:
+[✓] PayOS credentials đã được cấu hình
+[✓] PayOS dependency đã được thêm vào pom.xml
+[✓] PayOSConfig, PayOSService, PayOSController đã tạo
+[✓] Security config cho phép public access /api/payment/payos/**
+[✓] Endpoints: create, webhook, return, cancel, info
+
+Frontend:
+[✓] payosAPI.js đã tạo (createPaymentLink, getPaymentInfo, cancelPaymentLink)
+[✓] CheckOut.vue đã tích hợp PayOS
+[✓] PaymentSuccess.vue xử lý xóa cart
+[✓] PaymentFailed.vue hiển thị lỗi
+[✓] Router đã thêm routes: /payment/success, /payment/failed, /payment/cancelled
+
+Testing:
+[ ] Test flow đầy đủ từ giỏ hàng → thanh toán → success
+[ ] Test thanh toán thành công → Kiểm tra DB
+[ ] Test thanh toán thất bại → Xem error handling
+[ ] Test hủy thanh toán → Redirect /payment/cancelled
+[ ] Test API endpoints với Postman
+
+═══════════════════════════════════════════════════════════════
+🎉 KẾT LUẬN
+═══════════════════════════════════════════════════════════════
+
+Tích hợp PayOS đã hoàn tất! Bây giờ bạn có thể:
+✓ Nhận thanh toán qua chuyển khoản ngân hàng
+✓ Quét QR code để thanh toán nhanh
+✓ Theo dõi trạng thái thanh toán realtime
+✓ Tự động cập nhật database khi thanh toán thành công
+
+Hãy test thử và cho tôi biết kết quả! 🚀

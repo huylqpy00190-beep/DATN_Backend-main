@@ -1,0 +1,194 @@
+.checkout-header h2 {
+    font-size: 24px;
+    font-weight: 600;
+    margin-bottom: 20px;
+    color: var(--text-primary);
+}
+
+.discount-card {
+  min-width: 120px;
+  padding: 8px 12px;
+  font-size: 0.85rem;
+  border-radius: 10px;
+  border: 1px solid var(--border-light);
+  background: var(--bg-primary);
+  transition: all var(--transition-fast);
+  box-shadow: var(--shadow-sm);
+}
+
+.discount-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--brand-primary);
+}
+
+.discount-card.selected {
+  border: 1.5px solid var(--brand-primary);
+  background: var(--bg-tertiary);
+  color: var(--brand-primary);
+}
+
+
+
+/* .checkout-form .form-control,
+.checkout-form .form-select {
+    border-radius: 6px;
+    height: 48px;
+    font-size: 15px;
+} */
+
+.choose-address {
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.choose-address:hover {
+  text-decoration: none;
+}
+
+
+.checkout-form .form-select:focus,
+.checkout-form .form-control:focus {
+    box-shadow: none;
+    border-color: var(--brand-primary);
+}
+
+.checkout-section-title {
+    font-size: 17px;
+    font-weight: 600;
+    margin-top: 40px;
+    margin-bottom: 15px;
+    color: var(--text-primary);
+}
+
+.checkout-shipping-method {
+    border: 1px dashed var(--border-medium);
+    background-color: var(--bg-tertiary);
+    text-align: center;
+    padding: 30px;
+    color: var(--text-muted);
+    font-size: 15px;
+}
+.small-text {
+  font-size: 0.875rem; /* tương đương fs-6 của Bootstrap */
+  line-height: 1.25rem;
+}
+/* Sản phẩm trong tóm tắt đơn hàng */
+.checkout-product {
+    display: flex;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.checkout-product img {
+    object-fit: cover;
+    border-radius: 4px;
+    margin-right: 15px;
+}
+
+/* Các dòng tổng tiền */
+.checkout-subtotal,
+.checkout-shipping-fee,
+.checkout-total {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 15px;
+}
+
+.checkout-total {
+    font-weight: 600;
+    font-size: 1.125rem;
+}
+
+/* Radio chọn thanh toán */
+.checkout-payment-methods .form-check-input:checked {
+    background-color: var(--brand-primary);
+    border-color: var(--brand-primary);
+}
+
+/* Info thêm cho ngân hàng nếu chọn */
+.bank-info {
+    display: none;
+    font-size: 0.9rem;
+    color: var(--text-primary);
+}
+
+/* Padding mỗi item */
+.checkout-payment-methods .list-group-item {
+    padding-top: 16px;
+    padding-bottom: 16px;
+}
+
+/* Đường viền nhẹ giữa các mục */
+.checkout-payment-methods .list-group-item:not(:last-child) {
+    border-bottom: 1px solid var(--border-light);
+}
+
+/* Khoảng cách giữa các phần tử trong label */
+.checkout-payment-methods .list-group-item>* {
+    margin-top: 2px;
+    margin-bottom: 2px;
+}
+
+/* Nếu chọn #bank thì hiển thị .bank-info */
+#bank:checked~div label+.bank-info,
+#bank:checked+div .bank-info {
+    display: block;
+}
+
+/* Nút hoàn tất */
+.btn-complete {
+    background-color: var(--brand-primary) !important;
+    color: var(--brand-white) !important;
+    font-size: 15px !important;
+    padding: 12px 20px !important;
+    border-radius: 6px !important;
+    border: 2px solid transparent !important;
+    transition: all var(--transition-normal) !important;
+}
+
+.btn-complete:hover {
+    background-color: var(--brand-white) !important;
+    color: var(--brand-primary) !important;
+    border-color: var(--brand-primary) !important;
+}
+
+/* Link quay về giỏ hàng */
+.link-cart {
+    color: var(--brand-primary);
+    text-decoration: underline;
+    font-size: 15px;
+    padding: 12px 20px;
+    border-radius: 6px;
+    transition: all var(--transition-normal);
+}
+
+.link-cart:hover {
+    background-color: var(--brand-primary);
+    color: var(--brand-white);
+    text-decoration: none;
+}
+
+/* Bỏ nền và viền các thành phần thẻ */
+.card,
+.card-body,
+.list-group-item {
+    background-color: transparent !important;
+    border: none;
+}
+
+.checkout-discount .form-control:focus,
+.checkout-discount .btn:focus {
+    box-shadow: none;
+    border-color: var(--brand-primary);
+}
+
+
+/* Luôn hiện collapse ở desktop */
+@media (min-width: 768px) {
+    #orderCollapse {
+        display: block !important;
+        height: auto !important;
+        opacity: 1;
+    }
+}

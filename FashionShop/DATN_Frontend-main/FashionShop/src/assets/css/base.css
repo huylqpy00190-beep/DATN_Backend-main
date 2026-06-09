@@ -1,0 +1,101 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+    font-family: 'Roboto', sans-serif;
+    background-color: var(--bg-secondary);
+    color: var(--text-primary);
+}
+
+/* ========== B'LEX Brand Color System ========== */
+:root {
+  /* Brand Colors - Đồng bộ với logo B'Lex (tone trắng-đen-xám) */
+  --brand-primary: #4a4a4a;        /* Màu chính từ logo - Xám đậm */
+  --brand-secondary: #2d2d2d;      /* Xám đen đậm hơn */
+  --brand-light: #f8f8f8;          /* Xám nhạt cho background */
+  --brand-lighter: #fafafa;        /* Xám rất nhạt */
+  --brand-white: #ffffff;          /* Trắng tinh */
+  --brand-black: #1a1a1a;          /* Đen tinh */
+
+  /* Text Colors - Đồng bộ với logo */
+  --text-primary: #2d2d2d;         /* Text chính - đậm rõ ràng */
+  --text-secondary: #4a4a4a;       /* Text phụ - màu logo */
+  --text-muted: #6c757d;           /* Text mờ */
+  --text-light: #999999;           /* Text nhạt */
+
+  /* Background Colors - Tone trắng xám hài hòa */
+  --bg-primary: #ffffff;           /* Background chính - trắng tinh */
+  --bg-secondary: #fafafa;         /* Background phụ - xám rất nhạt */
+  --bg-tertiary: #f8f8f8;          /* Background tertiary - xám nhạt */
+  --bg-dark: #2d2d2d;              /* Background tối */
+
+  /* Border Colors - Tinh tế và nhẹ nhàng */
+  --border-light: #e8e8e8;         /* Border nhạt */
+  --border-medium: #d0d0d0;        /* Border trung bình */
+  --border-dark: #4a4a4a;          /* Border đậm - màu logo */
+
+  /* Hover & Active States - Đồng bộ với brand */
+  --hover-bg: #f0f0f0;             /* Background khi hover */
+  --hover-text: #1a1a1a;           /* Text khi hover - đen rõ */
+  --active-bg: #4a4a4a;            /* Background khi active - màu logo */
+  --active-text: #ffffff;          /* Text khi active */
+
+  /* Accent Colors (giữ lại cho các trường hợp đặc biệt) */
+  --accent-red: #dc3545;           /* Đỏ cho sale, error */
+  --accent-green: #28a745;         /* Xanh cho success */
+  --accent-blue: #007bff;          /* Xanh dương cho info */
+
+  /* Shadow - Tinh tế hơn với tone xám */
+  --shadow-sm: 0 2px 4px rgba(74, 74, 74, 0.06);
+  --shadow-md: 0 4px 8px rgba(74, 74, 74, 0.10);
+  --shadow-lg: 0 8px 16px rgba(74, 74, 74, 0.12);
+
+  /* Transitions */
+  --transition-fast: 0.2s ease;
+  --transition-normal: 0.3s ease;
+  --transition-slow: 0.4s ease;
+}
+
+/* ========== Legacy Support (để không break code cũ) ========== */
+:root {
+  --color-primary: var(--brand-primary);
+  --color-primary-dark: var(--brand-secondary);
+  --color-secondary: var(--text-muted);
+  --color-success: var(--accent-green);
+  --color-danger: var(--accent-red);
+  --color-warning: #ffc107;
+  --color-info: var(--accent-blue);
+  --color-light: var(--brand-light);
+  --color-dark: var(--brand-secondary);
+  --color-white: var(--brand-white);
+  --color-black: var(--brand-black);
+  --color-border: var(--border-light);
+  --color-muted: var(--text-muted);
+  --color-text: var(--text-primary);
+}
+
+/* ========== HIDE ALL SCROLLBARS GLOBALLY ========== */
+/* Hide scrollbar for all elements while keeping scroll functionality */
+* {
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE and Edge */
+}
+
+*::-webkit-scrollbar {
+  display: none !important; /* Chrome, Safari, Opera */
+  width: 0 !important;
+  height: 0 !important;
+}
+
+/* Ensure smooth scrolling is still enabled */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Admin specific - ensure no horizontal scrollbars on body */
+body {
+  overflow-x: hidden;
+}

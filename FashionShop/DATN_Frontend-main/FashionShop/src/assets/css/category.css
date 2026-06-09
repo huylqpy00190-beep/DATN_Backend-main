@@ -1,0 +1,25 @@
+ body {
+      background-color: var(--bg-secondary);
+      color: var(--text-primary);
+    }
+    .card {
+      background-color: var(--bg-primary);
+      border-radius: 16px;
+      box-shadow: var(--shadow-md);
+      border: 1px solid var(--border-light);
+    }
+    .btn {
+      border-radius: 10px;
+    }
+    .badge-status {
+      font-size: 0.85rem;
+      padding: 0.4em 0.7em;
+    }
+    .table th, .table td {
+      vertical-align: middle;
+    }
+    @media (max-width: 768px) {
+      .table-responsive {
+        font-size: 0.9rem;
+      }
+    }
